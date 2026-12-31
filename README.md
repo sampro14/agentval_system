@@ -11,7 +11,7 @@ Works with any agent you can call from Python, whatever the framework or model.
 ![Python](https://img.shields.io/badge/python-3.10+-blue?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**[See it catch a bad pull request](https://github.com/sampro14/agenteval-demo/pulls)** · [Test your own agent](#test-your-own-agent) · [GitHub Actions](#in-github-actions) · [For teams](#for-a-team-history-production-traces-and-alerts) · [Self-hosting](#hosting-it-for-customers) · [Built-in benchmark](#the-built-in-benchmark)
+**[See it catch a bad pull request](https://github.com/sampro14/agentval_system/tree/main/examples/pull_request_demo)** · [Test your own agent](#test-your-own-agent) · [GitHub Actions](#in-github-actions) · [For teams](#for-a-team-history-production-traces-and-alerts) · [Self-hosting](#hosting-it-for-customers) · [Built-in benchmark](#the-built-in-benchmark)
 
 </div>
 
@@ -35,8 +35,8 @@ Why runs failed:
       step 4: called escalate_to_human where passing runs call issue_refund
 ```
 
-That is shortened output from the [demo repository](https://github.com/sampro14/agenteval-demo), which you can fork and run
-without an API key.
+That is shortened output from the [pull request demo](https://github.com/sampro14/agentval_system/tree/main/examples/pull_request_demo),
+which you can run without an API key.
 
 - **Tells a real drop from bad luck.** Agents are random, so each case runs several times and a statistical test decides.
 - **Says why.** It compares failed runs with passing ones and names the step where they part.

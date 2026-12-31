@@ -1,0 +1,567 @@
+{
+ "name": "support-agent",
+ "created_at": "2026-12-31T11:11:15+00:00",
+ "git_sha": null,
+ "results": [
+  {
+   "case": "Please refund order 123",
+   "attempt": 1,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 1,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 1,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 2,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 2,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 2,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 3,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 3,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 3,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 4,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 4,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 4,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 5,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 5,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 5,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 6,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 6,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 6,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 7,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 7,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 7,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 8,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 8,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 8,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 9,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 9,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 9,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 123",
+   "attempt": 10,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "fbeb67b11d9d",
+     "32469d40b696"
+    ],
+    [
+     "issue_refund",
+     "3889dbf337e3",
+     "118989b267bb"
+    ]
+   ]
+  },
+  {
+   "case": "Where is order 456 ?",
+   "attempt": 10,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021020000000000001,
+   "tokens": 1942,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  },
+  {
+   "case": "Please refund order 456",
+   "attempt": 10,
+   "passed": true,
+   "latency_ms": 0,
+   "cost_usd": 0.00021040000000000002,
+   "tokens": 1944,
+   "errored": false,
+   "failure": null,
+   "calls": [
+    [
+     "lookup_order",
+     "45c57d6fb8f6",
+     "2c7aee260ebe"
+    ]
+   ]
+  }
+ ]
+}
