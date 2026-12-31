@@ -1,12 +1,12 @@
 [project]
-name = "agenteval"
+name = "agenteval-ci"
 version = "0.1.0"
 description = "Find out which change broke your AI agent, why, and what it costs"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 readme = "README.md"
 keywords = ["ai", "agents", "llm", "evaluation", "testing", "regression"]
-# None on purpose: `pip install agenteval` gives agent teams the SDK and CLI without the server's dependencies.
+# None on purpose: `pip install agenteval-ci` gives agent teams the SDK and CLI without the server's dependencies.
 dependencies = []
 
 [project.urls]

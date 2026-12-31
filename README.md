@@ -30,7 +30,7 @@ Two real runs against the `authkit` benchmark app, driven by Gemini through the 
 AgentEval works on any agent you can call from Python. Install it (Python 3.10+, no dependencies, no account):
 
 ```bash
-pip install git+https://github.com/sampro14/agentval_system.git@main
+pip install agenteval-ci   # the package is agenteval-ci; the import and the command are agenteval
 ```
 
 Write down what your agent must get right, in `evals.py`:
