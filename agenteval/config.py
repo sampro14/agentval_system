@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 from dotenv import dotenv_values
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ProviderName = Literal["anthropic", "openai", "gemini", "deepseek", "fake"]
@@ -52,6 +53,9 @@ class Settings(BaseSettings):
 
     llm_timeout_s: float = 120  # a stalled provider call must fail, not hang the run forever
 
+    # Your own prices, in USD per million tokens: {"model": [input, output]}. They replace the list prices.
+    prices: dict[str, tuple[float, float]] = {}
+
     deepseek_base_url: str = "https://api.deepseek.com"
 
     max_repair_iterations: int = 3
@@ -60,6 +64,26 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     # The one-agent-at-a-time endpoints spend LLM money and start containers, and the API has no login.
     enable_dev_endpoints: bool = False
+
+    # --- the team server (evals, traces, accounts) ---
+    # On a public server, set this: it removes the benchmark endpoints, which have no login and spend LLM money.
+    hosted: bool = False
+    allow_signup: bool = False  # lets anyone create a new team; invited teammates can always join
+    cookie_secure: bool = True  # login cookies need https; browsers make an exception for localhost
+    dashboard_url: str = "http://localhost:3000"  # used for links in alerts and invites
+    # Alerts are sent only to these hosts, so a team can't point the server at your internal network.
+    alert_hosts: list[str] = ["hooks.slack.com"]
+    # Per team and calendar month; 0 means no limit. `python -m agenteval.apps.admin limits` changes them for one team.
+    monthly_spans: int = Field(default=0, ge=0)
+    monthly_evals: int = Field(default=0, ge=0)
+    trace_retention_days: int = Field(default=90, ge=0)  # older traces are deleted; 0 keeps them forever
+    # Outgoing email, used only for "forgot password". Without it, a team owner or the admin command makes the link.
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
+    smtp_from: str = "agenteval@localhost"
+    smtp_starttls: bool = True
 
     sandbox_image: str = "agenteval-sandbox:latest"
     sandbox_browser_image: str = "agenteval-sandbox-browser:latest"

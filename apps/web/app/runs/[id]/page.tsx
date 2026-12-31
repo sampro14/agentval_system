@@ -8,7 +8,7 @@ import { ReplayBar } from "@/components/Replay";
 import { Timeline } from "@/components/Timeline";
 import { AcceptanceBadge, Banner, Card, Chip, Metric, StatusBadge } from "@/components/ui";
 import { api, isTerminal, REPLAY, type AgentEvent, type Failure, type Metric as MetricRow, type Run, type Task } from "@/lib/api";
-import { elapsedMs, fmtMs, fmtNumber } from "@/lib/format";
+import { elapsedMs, fmtMs, fmtNumber, fmtUsd } from "@/lib/format";
 
 const POLL_MS = 1500;
 
@@ -154,6 +154,7 @@ export default function RunPage() {
                   <Metric label="first-pass success" value={metric("first_pass_success") ? "yes" : "no"} />
                   <Metric label="repair attempts" value={metric("repair_iterations") ?? 0} />
                   <Metric label="tokens" value={fmtNumber(run.total_tokens ?? tokens)} />
+                  {run.total_cost != null ? <Metric label="cost (list price)" value={fmtUsd(run.total_cost)} /> : null}
                   <Metric label="agent time" value={fmtMs(run.total_latency_ms)} />
                 </div>
                 {failures.length ? (

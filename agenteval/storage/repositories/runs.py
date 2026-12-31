@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from agenteval.storage.models import AgentEvent, Evaluation, Failure, Repair, Run
 
@@ -26,6 +27,15 @@ class RunRepository:
         result = await self.session.scalars(select(Run).order_by(Run.created_at.desc()).limit(limit))
         return list(result)
 
+    async def created_since(self, since: datetime) -> list[Run]:
+        return list(await self.session.scalars(select(Run).where(Run.created_at >= since)))
+
+    async def suite_runs(self, name: str | None = None) -> list[Run]:
+        """The runs of one regression suite, or of every suite, oldest first."""
+        suite = Run.model_config_["suite"].as_string()
+        query = select(Run).where(suite.is_not(None) if name is None else suite == name).order_by(Run.created_at)
+        return list(await self.session.scalars(query))
+
     async def mark_running(self, run: Run) -> None:
         run.status = "running"
         run.started_at = datetime.now(UTC)
@@ -40,7 +50,9 @@ class RunRepository:
         if metrics:
             run.total_tokens = metrics.get("total_tokens")
             run.total_latency_ms = metrics.get("total_latency_ms")
-            run.final_score = 1.0 if metrics.get("task_success") else 0.0
+            run.total_cost = metrics.get("cost_usd")
+            if "task_success" in metrics:  # a run that errored has usage but was never scored
+                run.final_score = 1.0 if metrics["task_success"] else 0.0
         await self.session.commit()
 
 
@@ -116,6 +128,19 @@ class TrajectoryRepository:
             select(AgentEvent).where(AgentEvent.run_id == run_id, AgentEvent.seq > after_seq).order_by(AgentEvent.seq)
         )
         return list(result)
+
+    async def events_since(self, since: datetime) -> list[AgentEvent]:
+        """Events of every run created since then, without their (large) outputs."""
+        query = (
+            select(AgentEvent)
+            .options(load_only(AgentEvent.run_id, AgentEvent.agent_name, AgentEvent.token_usage))
+            .join(Run, Run.id == AgentEvent.run_id)
+            .where(Run.created_at >= since)
+        )
+        return list(await self.session.scalars(query))
+
+    async def failures_of(self, run_ids: list[str]) -> list[Failure]:
+        return list(await self.session.scalars(select(Failure).where(Failure.run_id.in_(run_ids))))
 
     async def metric_by_run(self, run_ids: list[str], metric: str) -> dict[str, float]:
         """The value of one evaluation metric for each run that has it."""

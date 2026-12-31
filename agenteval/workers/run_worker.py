@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from agenteval.config import Settings, get_settings
 from agenteval.datasets import SEEDS, get_task
 from agenteval.evaluation.acceptance import run_acceptance
+from agenteval.evaluation.report import usage_totals
 from agenteval.evaluation.retrieval import score_retrieval
 from agenteval.execution.docker.sandbox import DockerSandbox, Sandbox
 from agenteval.execution.workspace import create_workspace, seed_workspace
@@ -86,7 +87,8 @@ async def execute_run(
                     await trajectory.add_evaluations(run_id, report.metrics(), evaluator="retrieval_v1")
         except NodeError as exc:
             await trajectory.add_events(run_id, [exc.event])
-            await runs.finish(run, "error", error=str(exc))
+            # The steps that did run were still paid for.
+            await runs.finish(run, "error", usage_totals([*events_seen, exc.event]), error=str(exc))
             log.exception("run %s errored", run_id)
             return "error"
         finally:

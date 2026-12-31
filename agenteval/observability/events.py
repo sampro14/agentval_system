@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
+from agenteval.llm.pricing import call_cost
 from agenteval.llm.provider import LLMProvider, LLMResponse
 from agenteval.observability.tracing import span
 from agenteval.orchestration.state import AgentEvalState
@@ -21,12 +22,14 @@ NodeFn = Callable[[AgentEvalState, "Deps"], Awaitable[dict[str, Any]]]
 
 @dataclass
 class MeteredLLM:
-    """Wraps a provider to count calls and tokens for a single agent step."""
+    """Wraps a provider to count calls, tokens and cost for a single agent step."""
 
     inner: LLMProvider
     calls: int = 0
     input_tokens: int = 0
     output_tokens: int = 0
+    cost_usd: float | None = 0.0  # None once any call used a model with no known price
+    prices: Mapping[str, tuple[float, float]] = field(default_factory=dict)
     responses: list[LLMResponse] = field(default_factory=list)
 
     async def complete(self, system: str, prompt: str) -> LLMResponse:
@@ -34,6 +37,9 @@ class MeteredLLM:
         self.calls += 1
         self.input_tokens += response.input_tokens
         self.output_tokens += response.output_tokens
+        # Priced per call, by the model that answered: rates depend on prompt size, time and any fallback model.
+        cost = call_cost(response.model, response.input_tokens, response.output_tokens, overrides=self.prices)
+        self.cost_usd = None if cost is None or self.cost_usd is None else self.cost_usd + cost
         return response
 
 
@@ -61,7 +67,12 @@ def make_event(
         "status": status,
         "output": output,
         "latency_ms": latency_ms,
-        "token_usage": {"input": llm.input_tokens, "output": llm.output_tokens, "llm_calls": llm.calls},
+        "token_usage": {
+            "input": llm.input_tokens,
+            "output": llm.output_tokens,
+            "llm_calls": llm.calls,
+            "cost_usd": llm.cost_usd,
+        },
     }
 
 
@@ -73,7 +84,7 @@ def traced(agent: str, fn: NodeFn, deps: Deps) -> Callable[[AgentEvalState], Awa
     """
 
     async def node(state: AgentEvalState) -> dict[str, Any]:
-        llm = MeteredLLM(deps.llm)
+        llm = MeteredLLM(deps.llm, prices=deps.settings.prices)
         start = time.perf_counter()
         with span(agent, run_id=state["run_id"]):
             try:

@@ -10,6 +10,12 @@ export function fmtNumber(n: number | null | undefined): string {
   return n === null || n === undefined ? "–" : n.toLocaleString("en-US");
 }
 
+/** USD. Small amounts keep four decimals: a single step often costs less than a cent. */
+export function fmtUsd(usd: number | null | undefined): string {
+  if (usd === null || usd === undefined) return "–";
+  return `$${usd.toFixed(usd !== 0 && usd < 1 ? 4 : 2)}`;
+}
+
 export function timeAgo(iso: string, now = Date.now()): string {
   const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
   if (seconds < 5) return "just now";
