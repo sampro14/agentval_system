@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore: ["examples/pull_request_demo/**"] # has its own check, demo.yml
   workflow_dispatch:
 
 jobs:

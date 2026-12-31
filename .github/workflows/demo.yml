@@ -1,0 +1,24 @@
+# Tests the agent in examples/pull_request_demo with the released action, the way a customer's repository would.
+name: Demo
+
+on:
+  pull_request:
+    paths: ["examples/pull_request_demo/**", ".github/workflows/demo.yml"]
+
+permissions:
+  contents: read
+  pull-requests: write # to post the report as a comment
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    env:
+      AGENTEVAL_DIR: examples/pull_request_demo/.agenteval # only needed because the agent isn't at the top of the repository
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: sampro14/agentval_system@v0.1.0
+        with:
+          file: examples/pull_request_demo/evals.py

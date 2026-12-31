@@ -2,36 +2,57 @@
 
 # AgentEval
 
-**Find out where an AI agent run went wrong, why, and whether it recovered.**
+**Find out which change broke your AI agent, why, and what it costs.**
 
-Seven agents plan, code, test and repair. A locked-down Docker sandbox, not the model, decides whether it worked.
+Works with any agent you can call from Python, whatever the framework or model.
 
 [![CI](https://github.com/sampro14/agentval_system/actions/workflows/ci.yml/badge.svg)](https://github.com/sampro14/agentval_system/actions/workflows/ci.yml)
-[![Replay](https://img.shields.io/badge/demo-watch_recorded_runs-059669)](https://sampro14.github.io/agentval_system/)
-![Python](https://img.shields.io/badge/python-3.12-blue?logo=python&logoColor=white)
-![LangGraph](https://img.shields.io/badge/orchestration-LangGraph-1C3C3C)
-![Docker](https://img.shields.io/badge/sandbox-Docker-2496ED?logo=docker&logoColor=white)
+[![PyPI](https://img.shields.io/pypi/v/agenteval-ci)](https://pypi.org/project/agenteval-ci/)
+![Python](https://img.shields.io/badge/python-3.10+-blue?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**[▶ Watch recorded runs](https://sampro14.github.io/agentval_system/)** · [Test your own agent](#test-your-own-agent) · [Results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Regression testing](#regression-testing) · [Cost monitoring](#cost-monitoring) · [Command-line tools](#command-line-tools) · [Dashboard](#dashboard) · [Roadmap](#roadmap)
-
-<img src="docs/media/demo.gif" alt="AgentEval dashboard walkthrough: a clean pass with a real diff and sandboxed test run, then a run that fails, gets diagnosed, and repairs itself" width="860" />
+**[See it catch a bad pull request](https://github.com/sampro14/agentval_system/tree/main/examples/pull_request_demo)** · [Test your own agent](#test-your-own-agent) · [GitHub Actions](#in-github-actions) · [For teams](#for-a-team-history-production-traces-and-alerts) · [Self-hosting](#hosting-it-for-customers) · [Built-in benchmark](#the-built-in-benchmark)
 
 </div>
 
-Two real runs against the `authkit` benchmark app, driven by Gemini through the live dashboard, not staged or mocked. The second run genuinely failed on its first attempt (an empty draft), was attributed to the `CODE_GENERATION` stage with 95% confidence, and recovered after one repair — exactly the kind of trajectory a single pass/fail number would hide.
+```bash
+pip install agenteval-ci
+```
 
-| **7 agents** | **Execution is ground truth** | **15/15 caught, 0/9 false alarms** | **Runs offline in CI** |
-|:---:|:---:|:---:|:---:|
-| planner → researcher → coder → executor → validator → failure analyzer → repairer, with a bounded repair loop | generated code runs in Docker with no network and CPU, memory, process and time limits | on held-out planted bugs and clean controls, 3 runs each; the right agent was blamed in 12 of 15 ([results](#results)) | fake LLM and fake sandbox, so the test suite needs no API key or Docker |
+Someone changes one line of a support agent's prompt to "Be careful with refunds". It looks fine in review. AgentEval runs
+the agent before and after, and fails the pull request:
+
+```
+task                        baseline  candidate       p  status
+Please refund order 123        10/10       0/10   0.000  regressed
+Please refund order 456        10/10      10/10   1.000  same
+Where is order 456 ?           10/10       9/10   0.500  worse
+
+Regression: the drop is larger than chance would explain.
+
+Why runs failed:
+  Please refund order 123: WRONG_TOOL (10 of 10 failed runs)
+      step 4: called escalate_to_human where passing runs call issue_refund
+```
+
+That is shortened output from the [pull request demo](https://github.com/sampro14/agentval_system/tree/main/examples/pull_request_demo),
+which you can run without an API key.
+
+- **Tells a real drop from bad luck.** Agents are random, so each case runs several times and a statistical test decides.
+- **Says why.** It compares failed runs with passing ones and names the step where they part.
+- **Checks what the agent did, not only what it said**, such as whether the refund tool was really called.
+- **Watches cost.** Fail a pull request that makes each run more expensive.
+- **Private by default.** It runs on your machine or in your CI. Nothing is uploaded unless you connect a server.
 
 ## Test your own agent
 
 AgentEval works on any agent you can call from Python. Install it (Python 3.10+, no dependencies, no account):
 
 ```bash
-pip install agenteval-ci   # the package is agenteval-ci; the import and the command are agenteval
+pip install agenteval-ci
 ```
+
+The package is `agenteval-ci`; the import and the command are both `agenteval`.
 
 Write down what your agent must get right, in `evals.py`:
 
@@ -72,8 +93,8 @@ Why runs failed:
       step 4: called escalate_to_human where passing runs call issue_refund
 ```
 
-That output comes from [examples/support_agent](examples/support_agent), which needs no API key.
-[examples/live_agent](examples/live_agent) is the same idea with a real model behind it, from any provider with an
+That output comes from [examples/support_agent](https://github.com/sampro14/agentval_system/blob/main/examples/support_agent), which needs no API key.
+[examples/live_agent](https://github.com/sampro14/agentval_system/blob/main/examples/live_agent) is the same idea with a real model behind it, from any provider with an
 OpenAI-compatible API.
 
 A case passes when all of its checks do: `expected` (the exact output), `check` (a function of the output), `check_steps` (a
@@ -88,7 +109,7 @@ AgentEval reads them and you don't need to add anything. Otherwise use `@agentev
 **Why a run failed** comes from rules that compare it with passing runs of the same case: `WRONG_TOOL`, `MISSING_TOOL`,
 `FORBIDDEN_TOOL`, `CHANGED_RESULT` (a tool gave an answer no passing run got), `BAD_ARGUMENTS`, `TOOL_ERROR`, `LOOP`,
 `TIMEOUT`, `MODEL_ERROR`, `AGENT_ERROR`, `NO_OUTPUT`. If the steps look the same as in passing runs, it says `WRONG_ANSWER` rather than guess. Checked with
-[faults.py](examples/live_agent/faults.py): a support agent on a real 4B model was broken in 11 known ways. All 11 were
+[faults.py](https://github.com/sampro14/agentval_system/blob/main/examples/live_agent/faults.py): a support agent on a real 4B model was broken in 11 known ways. All 11 were
 reported as regressions, 74 of 75 failed runs got a right cause, and an unchanged agent raised no alarm. That is one small
 agent, and one rule (`CHANGED_RESULT`) was added because of what this test showed, so expect less on yours.
 
@@ -114,7 +135,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
-      - uses: sampro14/agentval_system@main
+      - uses: sampro14/agentval_system@v0.1.0
         with: { file: evals.py, max-cost-increase: "0.2" }
         env: { OPENAI_API_KEY: "${{ secrets.OPENAI_API_KEY }}" }
 ```
@@ -166,7 +187,22 @@ benchmark endpoints are left out (they have no login and spend LLM money).
 Payment isn't built in: charge however you like, then set the customer's limits with the admin command. Login attempts are
 limited per API process, so run one, or limit them in front of the server too.
 
-## The problem
+## The built-in benchmark
+
+The rest of this page is about the other half of the project: a benchmark that runs seven agents on real coding tasks and
+works out which one caused each failure. You don't need it to test your own agent.
+
+**[▶ Watch recorded runs](https://sampro14.github.io/agentval_system/)** · [Results](#results) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Dashboard](#dashboard) · [Regression testing](#regression-testing) · [Cost monitoring](#cost-monitoring) · [Command-line tools](#command-line-tools) · [Roadmap](#roadmap)
+
+<img src="https://raw.githubusercontent.com/sampro14/agentval_system/main/docs/media/demo.gif" alt="AgentEval dashboard walkthrough: a clean pass with a real diff and sandboxed test run, then a run that fails, gets diagnosed, and repairs itself" width="860" />
+
+Two real runs against the `authkit` benchmark app, driven by Gemini through the live dashboard, not staged or mocked. The second run genuinely failed on its first attempt (an empty draft), was attributed to the `CODE_GENERATION` stage with 95% confidence, and recovered after one repair — exactly the kind of trajectory a single pass/fail number would hide.
+
+| **7 agents** | **Execution is ground truth** | **15/15 caught, 0/9 false alarms** | **Runs offline in CI** |
+|:---:|:---:|:---:|:---:|
+| planner → researcher → coder → executor → validator → failure analyzer → repairer, with a bounded repair loop | generated code runs in Docker with no network and CPU, memory, process and time limits | on held-out planted bugs and clean controls, 3 runs each; the right agent was blamed in 12 of 15 ([results](#results)) | fake LLM and fake sandbox, so the test suite needs no API key or Docker |
+
+### The problem
 
 Most agent benchmarks report a single number: *"task success rate: 82%."* That number can't tell you why the
 other 18% failed. Was the plan wrong? Did the agent read the wrong files? Was the code buggy, the test
@@ -186,7 +222,7 @@ Plan → Research → Draft → Execute → Validate → Diagnose → Repair →
 - **Nothing is hidden behind one score.** The goal is a multi-dimensional reliability scorecard, not a single
   opaque number.
 
-## What's inside
+### What's inside
 
 - **Multi-agent orchestration** — seven agents (planner, researcher, coder, executor, validator, failure
   analyzer, repairer) composed as a stateful graph in [LangGraph](https://github.com/langchain-ai/langgraph),
@@ -214,8 +250,8 @@ Held-out split of the fault suite: 5 planted bugs and 3 untouched controls, each
 | Failure analyzer | Right failure category and right agent blamed | **12 / 15** (rules 6/6, LLM 6/9) |
 | Validator | Cost per run | about 1,100 tokens and 4 s |
 
-Raw output, one record per run: [validate](docs/results/validate-heldout-20261127-150634.json) ·
-[analyze](docs/results/analyze-heldout-20261127-150659.json).
+Raw output, one record per run: [validate](https://github.com/sampro14/agentval_system/blob/main/docs/results/validate-heldout-20261127-150634.json) ·
+[analyze](https://github.com/sampro14/agentval_system/blob/main/docs/results/analyze-heldout-20261127-150659.json).
 
 What these numbers don't show:
 
@@ -271,7 +307,7 @@ regressions after a repair, and requirements missing from the plan or the code.
 
 ### Benchmark tasks
 
-Agents work against a small auth library (`authkit`, in [datasets/sample_app](datasets/sample_app)). Each task
+Agents work against a small auth library (`authkit`, in [datasets/sample_app](https://github.com/sampro14/agentval_system/blob/main/datasets/sample_app)). Each task
 has hidden acceptance tests and a list of the files an agent should find.
 
 | Task | Difficulty | Focus |
@@ -387,7 +423,7 @@ Each LLM call is priced when it is made, using the model that answered, the prom
 the vendor's price depends on them. The **Costs** page and `GET /api/v1/costs` break spend down by agent, model, task
 and day, and show the cost per *solved* task, which includes what failed runs cost.
 
-Costs are estimates at list price ([pricing.py](agenteval/llm/pricing.py), checked 30 Dec 2026). They leave out
+Costs are estimates at list price ([pricing.py](https://github.com/sampro14/agentval_system/blob/main/agenteval/llm/pricing.py), checked 30 Dec 2026). They leave out
 cached-input discounts, and calls that failed or timed out. A model with no known price is reported as unknown, not as
 free; set `AGENTEVAL_PRICES='{"my-model": [1.0, 5.0]}'` (USD per million input and output tokens) to price it. Runs
 that finished before costs were tracked also show as unknown.
@@ -497,4 +533,4 @@ browser image.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](https://github.com/sampro14/agentval_system/blob/main/LICENSE).
