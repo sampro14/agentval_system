@@ -1,3 +1,13 @@
+# One command for the whole stack:  docker compose up --build
+# Then open http://localhost:3000. Provider keys come from .env (optional; without one, runs use the offline
+# `fake` provider). The browser sandbox for the login-form task is opt-in: docker compose build sandbox-browser
+
+x-backend-env: &backend-env
+  AGENTEVAL_DATABASE_URL: postgresql+asyncpg://agenteval:agenteval@postgres:5432/agenteval
+  AGENTEVAL_REDIS_URL: redis://redis:6379/0
+  AGENTEVAL_LLM_PROVIDER: ${AGENTEVAL_LLM_PROVIDER:-fake}
+  AGENTEVAL_CORS_ORIGINS: '["http://localhost:${AGENTEVAL_WEB_PORT:-3000}"]'
+
 services:
   postgres:
     image: postgres:16
@@ -14,29 +24,19 @@ services:
 
   redis:
     image: redis:7
-    ports: ["6379:6379"]
+    ports: ["${AGENTEVAL_REDIS_PORT:-6379}:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       retries: 10
 
-  api:
-    build: .
-    environment:
-      AGENTEVAL_DATABASE_URL: postgresql+asyncpg://agenteval:agenteval@postgres:5432/agenteval
-      AGENTEVAL_REDIS_URL: redis://redis:6379/0
-    ports: ["8000:8000"]
-    depends_on:
-      postgres: { condition: service_healthy }
-      redis: { condition: service_healthy }
-
-  # Image the worker uses to run generated code. Build once: docker compose build sandbox
+  # Image the worker runs generated code in. `up` builds it, then this container exits immediately.
   sandbox:
     build:
       context: .
       dockerfile: agenteval/execution/docker/sandbox.Dockerfile
     image: agenteval-sandbox:latest
-    profiles: ["build-only"]
+    command: ["true"]
 
   # Browser variant for Playwright tests (large: ~2GB). Build: docker compose build sandbox-browser
   sandbox-browser:
@@ -45,6 +45,54 @@ services:
       dockerfile: agenteval/execution/docker/sandbox-browser.Dockerfile
     image: agenteval-sandbox-browser:latest
     profiles: ["build-only"]
+
+  migrate:
+    build: .
+    image: agenteval-backend:latest
+    environment: *backend-env
+    command: ["uv", "run", "--no-sync", "alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: .
+    image: agenteval-backend:latest
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *backend-env
+      # The one-agent-at-a-time page keeps state inside this container, where sandboxes can't mount it.
+      # Use the host setup in the README for that page.
+      AGENTEVAL_ENABLE_DEV_ENDPOINTS: "false"
+    ports: ["${AGENTEVAL_API_PORT:-8001}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: .
+    image: agenteval-backend:latest
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *backend-env
+      AGENTEVAL_WORKSPACE_ROOT: /tmp/agenteval/workspaces
+    command: ["uv", "run", "--no-sync", "python", "-m", "agenteval.workers.run_worker"]
+    volumes:
+      # Sandboxes are sibling containers started through the host daemon, which resolves bind mounts on the
+      # host, so workspaces must live at the same path on the host and in this container.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp/agenteval/workspaces:/tmp/agenteval/workspaces
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+      sandbox: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:${AGENTEVAL_API_PORT:-8001}
+    ports: ["${AGENTEVAL_WEB_PORT:-3000}:3000"]
+    depends_on: [api]
 
 volumes:
   pgdata:

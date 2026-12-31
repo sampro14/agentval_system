@@ -9,6 +9,21 @@ from agenteval.orchestration.policies import last_validation_passed
 from agenteval.orchestration.state import AgentEvalState
 
 
+def usage_totals(events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Tokens, time and cost over a run's events. cost_usd is left out if any LLM step has no known cost."""
+    input_tokens = sum(e["token_usage"]["input"] for e in events)
+    output_tokens = sum(e["token_usage"]["output"] for e in events)
+    costs = [e["token_usage"].get("cost_usd") for e in events if e["token_usage"]["llm_calls"]]
+    return {
+        "llm_calls": sum(e["token_usage"]["llm_calls"] for e in events),
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": input_tokens + output_tokens,
+        "total_latency_ms": sum(e["latency_ms"] for e in events),
+        **({} if None in costs else {"cost_usd": sum(costs)}),
+    }
+
+
 def compute_metrics(state: AgentEvalState) -> dict[str, Any]:
     events = state.get("trajectory", [])
     validations = state.get("validation_results", [])
@@ -16,8 +31,6 @@ def compute_metrics(state: AgentEvalState) -> dict[str, Any]:
     tests = (executions[-1].get("tests") if executions else None) or {}
     passed = last_validation_passed(state)
     first_pass = bool(validations) and validations[0]["passed"]
-    input_tokens = sum(e["token_usage"]["input"] for e in events)
-    output_tokens = sum(e["token_usage"]["output"] for e in events)
     return {
         "task_success": passed,
         "first_pass_success": first_pass,
@@ -26,11 +39,7 @@ def compute_metrics(state: AgentEvalState) -> dict[str, Any]:
         "failures": len(state.get("failures", [])),
         "tests_total": tests.get("total", 0),
         "tests_passed": tests.get("passed", 0),
-        "llm_calls": sum(e["token_usage"]["llm_calls"] for e in events),
-        "input_tokens": input_tokens,
-        "output_tokens": output_tokens,
-        "total_tokens": input_tokens + output_tokens,
-        "total_latency_ms": sum(e["latency_ms"] for e in events),
+        **usage_totals(events),
     }
 
 

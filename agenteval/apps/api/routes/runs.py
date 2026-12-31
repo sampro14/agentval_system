@@ -44,12 +44,14 @@ class RunOut(BaseModel):
     provider: str | None
     model: str | None
     task_id: str | None
+    suite: str | None
     status: str
     error: str | None
     created_at: datetime
     started_at: datetime | None
     completed_at: datetime | None
     total_tokens: int | None
+    total_cost: float | None  # USD, estimated at list price; None if unknown
     total_latency_ms: int | None
     final_score: float | None
     # 1.0 / 0.0 from the task's hidden acceptance test; None if the run has no such test (or it hasn't run yet).
@@ -109,10 +111,8 @@ async def _require_run(run_id: str, session: AsyncSession) -> Run:
     return run
 
 
-@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=RunOut)
-async def create_run(
-    body: CreateRun, session: AsyncSession = Depends(get_session), queue: RunQueue = Depends(get_queue)
-) -> Run:
+async def create_run(body: CreateRun, session: AsyncSession, queue: RunQueue, suite: str | None = None) -> Run:
+    """Save a run and queue it for the worker."""
     settings = get_settings()
     task_text = body.task
     seed_config: dict[str, Any] = {}
@@ -131,10 +131,18 @@ async def create_run(
         "llm_model": model,
         "max_repair_iterations": body.max_repair_iterations,
         **seed_config,
+        **({"suite": suite} if suite else {}),
     }
     run = await RunRepository(session).create(task_text or "", body.workflow, model_config)
     await queue.enqueue(run.id)
     return run
+
+
+@router.post("", status_code=status.HTTP_202_ACCEPTED, response_model=RunOut)
+async def post_run(
+    body: CreateRun, session: AsyncSession = Depends(get_session), queue: RunQueue = Depends(get_queue)
+) -> Run:
+    return await create_run(body, session, queue)
 
 
 async def _with_acceptance(runs: list[Run], session: AsyncSession) -> list[RunOut]:

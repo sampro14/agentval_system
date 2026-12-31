@@ -6,7 +6,7 @@ import { NewRunForm } from "@/components/NewRunForm";
 import { ReplayNotice } from "@/components/Replay";
 import { AcceptanceBadge, Banner, Card, StatusBadge } from "@/components/ui";
 import { api, REPLAY } from "@/lib/api";
-import { fmtNumber, recordedOn, timeAgo } from "@/lib/format";
+import { fmtNumber, fmtUsd, recordedOn, timeAgo } from "@/lib/format";
 import { usePolling } from "@/lib/usePolling";
 
 export default function RunsPage() {
@@ -37,6 +37,7 @@ export default function RunsPage() {
                   <th>Status</th>
                   <th>Acceptance</th>
                   <th className="num">Tokens</th>
+                  {REPLAY ? null : <th className="num">Cost</th>}
                   <th className="num">{REPLAY ? "Recorded" : "Started"}</th>
                 </tr>
               </thead>
@@ -57,6 +58,7 @@ export default function RunsPage() {
                       <AcceptanceBadge value={run.acceptance_passed} />
                     </td>
                     <td className="num">{fmtNumber(run.total_tokens)}</td>
+                    {REPLAY ? null : <td className="num">{fmtUsd(run.total_cost)}</td>}
                     <td className="num muted">{REPLAY ? recordedOn(run.created_at) : timeAgo(run.created_at)}</td>
                   </tr>
                 ))}

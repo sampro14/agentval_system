@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+.env
+.agenteval-dev
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+apps
+docs
+experiments
+tests

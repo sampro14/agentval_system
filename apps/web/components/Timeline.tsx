@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { AgentEvent, Json, TokenUsage } from "@/lib/api";
-import { fmtMs, fmtNumber, label } from "@/lib/format";
+import { fmtMs, fmtNumber, fmtUsd, label } from "@/lib/format";
 import { EventBody, summarize } from "./EventView";
 
 interface StepProps {
@@ -34,6 +34,7 @@ export function Step({ seq, agent, eventType, status, latencyMs, usage, output, 
         <span className="muted">{summarize(agent, output)}</span>
         <span className="facts">
           {fmtMs(latencyMs)} · {fmtNumber(usage.input + usage.output)} tokens
+          {usage.llm_calls && usage.cost_usd != null ? ` · ${fmtUsd(usage.cost_usd)}` : null}
         </span>
       </summary>
       <div className="step-body">
